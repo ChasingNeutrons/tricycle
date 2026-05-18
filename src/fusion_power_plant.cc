@@ -189,7 +189,7 @@ bool FusionPowerPlant::ReadyToOperate() {
 
   // check  tritium storage quantity requirement
   if (tritium_storage.quantity() < required_storage_inventory ||
-      !TritiumStorageClean()) {
+		  tritium_storage.quantity() < cyclus::eps_rsrc()) {
     return false;
   }
   if (BlanketCycleTime() && blanket_feed.quantity() < blanket_turnover) {
