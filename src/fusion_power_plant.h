@@ -80,7 +80,7 @@ class FusionPowerPlant : public cyclus::Facility  {
     "uilabel": "Fusion Power" \
   }
   double fusion_power;
-
+  
   #pragma cyclus var { \
     "doc": "Achievable system tritium breeding ratio before decay", \
     "tooltip": "Achievable system tritium breeding ratio before decay", \
@@ -91,61 +91,6 @@ class FusionPowerPlant : public cyclus::Facility  {
   }
   double TBR;
   
-  #pragma cyclus var { \
-    "doc": "Tritium burn efficiency; fraction of tritium entering plasma which is burned", \
-    "default": 1, \
-    "tooltip": "Fraction of tritium entering the plasma which is burned", \
-    "units": "non-dimensional", \
-    "uitype": "range", \
-    "range": [0, 1], \
-    "uilabel": "Tritium Burn Efficiency" \
-  }
-  double TBE;
-
-  #pragma cyclus var { \
-    "doc": "Amount of tritium consumed per ...", \
-    "default": 55.8, \
-    "tooltip": "Tritium consumption rate", \
-    "units": "FFFF", \
-    "uitype": "range", \
-    "range": [0, 1e299], \
-    "uilabel": "Tritium Burn Rate" \
-  }
-  double burn_rate;
-
-  #pragma cyclus var {"tooltip":"Compartment names"}
-  std::vector<std::string> compartments;
-
-  #pragma cyclus var {"tooltip":"Transfer source compartments",\
-                      "default": []}
-  std::vector<std::string> transfer_from;
-
-  #pragma cyclus var {"tooltip":"Transfer destination compartments",\
-                      "default": []}
-  std::vector<std::string> transfer_to;
-
-  #pragma cyclus var {"tooltip":"Transfer rates",\
-                      "units": "s^-1",\
-                      "default": [],\
-                      "range": [0, 1e299]}
-  std::vector<double> transfer_rate;
-  
-  #pragma cyclus var {\
-    "doc": "Fraction of unburned tritium which escapes to a given component. These "\
-	   "should sum to 1, otherwise tritium will be lost without being recorded.",\
-    "tooltip":"Fractions of unburned tritium",\
-    "units": "dimensionless",\
-    "default": [],\
-    "range": [0, 1]}
-  std::vector<double> escape_fractions;
-  
-  #pragma cyclus var {\
-    "doc": "Names of compartments to which tritium escapes from the plasma", \
-    "default": [],\
-    "tooltip": "Tritium from plasma destination compartments"}
-  std::vector<std::string> escape_to;
->>>>>>> Now compiles
-
   #pragma cyclus var { \
     "doc": "Minimum tritium inventory to hold in reserve in case of tritium recovery system failure", \
     "tooltip": "Minimum tritium inventory to hold in reserve", \
@@ -198,7 +143,7 @@ class FusionPowerPlant : public cyclus::Facility  {
   double Li7_contribution;
 
   #pragma cyclus var { \
-    "default": 'schedule', \
+    "default": 'fill', \
     "doc": "Method of refueling the reactor", \
     "tooltip": "Options: 'schedule' or 'fill'", \
     "uitype": "combobox", \
@@ -331,6 +276,7 @@ class FusionPowerPlant : public cyclus::Facility  {
   Material::Ptr blanket;
   double blanket_turnover;
   double fuel_usage_mass;
+  double burn_rate;
 
 
   //NucIDs for Pyne
