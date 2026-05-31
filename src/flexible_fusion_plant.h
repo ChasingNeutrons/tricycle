@@ -30,9 +30,48 @@ namespace tricycle {
 /// agent implementation. Saving for Later.
 ///
 /// @section optionalparams Optional Parameters
-/// ... e.g., specific plant type
-/// Place a description of the optional input parameters to define the
-/// agent implementation. Saving for later.
+/// TBE: tritium burn efficiency, the fraction of tritium sent to the plasma
+/// which is burned. Defaults to 1.
+/// conversion_efficiency: the efficiency of conversion from fusion heat
+/// to electricity. Defaults to 1.
+/// failure_frequency: the frequency (per month) with which the plant shuts
+/// down - a measure of plant reliability. Defaults to 0, i.e., perfectly
+/// reliable.
+/// shutdown_duration: the number of timesteps following a failure for which
+/// the plant is shutdown. Defaults to 1, i.e., shutdown for a single step.
+/// transfer_from: list of components from which tritium is transferred/lost.
+/// Must have the same size as transfer_to and transfer_rate, with each entry
+/// corresponding to the same to-from-rate triplet.
+/// transfer_to: list of components to which tritium is transferred/lost.
+/// Must have the same size as transfer_from and transfer_rate, with each entry
+/// corresponding to the same to-from-rate triplet.
+/// transfer_rate: list of rates (1/s) at which tritium is transferred from
+/// one component to another.
+/// Must have the same size as transfer_to and transfer_from, with each entry
+/// corresponding to the same to-from-rate triplet.
+/// escape_fraction: list of fractions of the unburned tritium which escapes
+/// to a given component.
+/// Must have the same size as escape_to with each entry corresponding
+/// to the same to-fraction doublet.
+/// escape_to: list of components to which tritium escapes from the plasma.
+/// Must have the same size as escape_fraction with each entry corresponding
+/// to the same to-fraction doublet.
+/// fuel_incommod: name of the incoming fuel, defaults to 'Tritium'.
+/// fuel_outcommod: name of the outgoing fuel in excess of what is required.
+/// Defaults to 'Tritium'.
+/// reserve_inventory: mass of tritium (kg) which must be kept in reserve
+/// for the plant to operate. Defaults to 0.
+/// startup_inventory: mass of tritium (kg) required to first begin operation.
+/// Defaults to 0.
+/// refuel_mode: Method of refuelling the reactor. Can be either 'schedule'
+/// or 'fill'. Defaults to 'fill'.
+/// buy_quantity: Amount of tritium purchased in schedule fuelling mode.
+/// Defaults of 0.1 kg per purchase.
+/// buy_frequency: How frequently (in timesteps) the reactor attempts to 
+/// purchase new fuel. Defaults to 1, i.e., purchasing every timestep.
+/// margin_to_excess: How much tritium in excess of the reserve is required
+/// before tritium in the store is classified as 'excess' to be sold.
+/// Defaults to 0.
 ///
 /// @section detailed Detailed Behavior
 /// ... 
@@ -194,6 +233,15 @@ class FlexibleFusionPlant : public cyclus::Facility  {
     "uilabel": "Startup Inventory" \
   }
   double startup_inventory;  
+
+  #pragma cyclus var { \
+    "doc": "Tritium inventory in addition to the reserve inventory before it can be sold.", \
+    "tooltip": "Tritium in storage greater than reserve_inventory+margin_to_excess is sold", \
+    "units": "kg", \
+    "default": 0, \
+    "uilabel": "Margin to excess" \
+  }
+  double margin_to_excess;  
 
   #pragma cyclus var { \
     "doc": "Fresh fuel commodity", \
