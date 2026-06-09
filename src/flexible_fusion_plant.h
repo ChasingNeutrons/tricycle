@@ -25,9 +25,11 @@ namespace tricycle {
 /// number of components where tritium may reside and migrate to and from.
 ///
 /// @section agentparams Agent Parameters
-/// .... e.g., power?
-/// Place a description of the required input parameters which define the
-/// agent implementation. Saving for Later.
+/// fusion_power: the electrical power in MW produced by the plant.
+/// TBR: tritium breeding ratio
+/// components: the names of the components that make up the plant. Required
+/// components are 'storage', and 'breeder'. There can be any number
+/// of components.
 ///
 /// @section optionalparams Optional Parameters
 /// TBE: tritium burn efficiency, the fraction of tritium sent to the plasma
