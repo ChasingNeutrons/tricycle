@@ -243,6 +243,15 @@ class FlexibleFusionPlant : public cyclus::Facility  {
   double startup_inventory;  
 
   #pragma cyclus var { \
+    "doc": "Determines whether to compute startup and reserve inventories based on the "\
+	   "transition matrix.",\
+    "tooltip": "Recomputes inventory estimates", \
+    "default": false, \
+    "uilabel": "overwrite inventories" \
+  }
+  bool overwrite_inventories;  
+
+  #pragma cyclus var { \
     "doc": "Fresh fuel commodity", \
     "tooltip": "Name of fuel commodity requested", \
     "default": "Tritium", \
