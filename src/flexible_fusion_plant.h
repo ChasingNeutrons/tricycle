@@ -34,8 +34,6 @@ namespace tricycle {
 /// @section optionalparams Optional Parameters
 /// TBE: tritium burn efficiency, the fraction of tritium sent to the plasma
 /// which is burned. Defaults to 1.
-/// conversion_efficiency: the efficiency of conversion from fusion heat
-/// to electricity. Defaults to 1.
 /// failure_frequency: the frequency (per year) with which the plant shuts
 /// down - a measure of plant reliability. Defaults to 0, i.e., perfectly
 /// reliable.
@@ -75,10 +73,24 @@ namespace tricycle {
 /// rate matrix. Overwrites any input value.
 ///
 /// @section detailed Detailed Behavior
-/// ... 
-/// Place a description of the detailed behavior of the agent. Consider
-/// describing the behavior at the tick and tock as well as the behavior
-/// upon sending and receiving materials and messages.
+/// The plant consists of several 'components' which can each contain tritium.
+/// During Tick, the plant decides whether to operate based on several factors.
+/// If the plant has not previously operated, it checks whether it has a
+/// sufficiently large startup_inventory. If the plant has previously operated,
+/// it instead checks whether it has a sufficient inventory currently in storage.
+/// Finally, the plant may fail during a step, depending on its failure_frequency.
+/// A failure probability is calculated, a random number is generated, and
+/// its value then determines whether the plant operates. If it fails, it 
+/// will not operate for a specified number of timesteps.
+///
+/// Whether or not the plant operates, the tritium in the system will be evolved.
+/// Operation only determines whether tritium is extracted from storage and into
+/// the plasma, and whether tritium is then bred in the blanket or escapes the
+/// plasma and into other components. If the plant does not operate, tritium 
+/// will still leak/transfer from other components as specified, e.g., from the
+/// blanket into storage.
+///
+/// Following operation, tritium in excess of the reserve is offered to be sold.
 ///
 /// This section needs to be filled out once there is some behavior to describe.
 ///
@@ -141,17 +153,6 @@ class FlexibleFusionPlant : public cyclus::Facility  {
   }
   double fusion_power;
   
-  #pragma cyclus var { \
-    "doc": "Conversion efficiency from DT burning to electrical power", \
-    "tooltip": "Conversion efficiency", \
-    "units": "dimensionless", \
-    "uitype": "range", \
-    "range": [0, 1], \
-    "default": 1, \
-    "uilabel": "Conversion efficiency" \
-  }
-  double conversion_efficiency;
-
   #pragma cyclus var { \
     "doc": "Achievable system tritium breeding ratio before decay", \
     "default": 1.2, \
