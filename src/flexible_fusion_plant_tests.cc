@@ -299,14 +299,17 @@ TEST_F(FlexibleFusionPlantTest, EnterNotifySellPolicy) {
   // Configure a breeding plant that produces excess tritium and sells it on a
   // dedicated output commodity.
   std::string config = common_config +
-                       " <TBR>1.9</TBR>"
-                       " <startup_inventory>200.0</startup_inventory>"
-                       " <reserve_inventory>100.0</reserve_inventory>"
-                       " <transfer_from><val>breeder</val></transfer_from>"
-                       " <transfer_to><val>storage</val></transfer_to>"
-                       " <transfer_rate><val>10.0</val></transfer_rate>"
-                       " <fuel_incommod>Tritium</fuel_incommod>"
-                       " <fuel_outcommod>ExcessTritium</fuel_outcommod>";
+                       " <TBR>1.30</TBR> "
+                       " <fuel_incommod>Tritium</fuel_incommod>";
+
+  int simdur = 10;
+  cyclus::MockSim sim(cyclus::AgentSpec(":tricycle:FlexibleFusionPlant"), config,
+                      simdur);
+
+  sim.AddRecipe("tritium", tritium());
+
+  sim.AddSource("Tritium").capacity(100).recipe("tritium").Finalize();
+  sim.AddSink("Tritium").recipe("tritium").Finalize();
 
   cyclus::MockSim sim = InitializeSim(config, 10);
   sim.AddSink("ExcessTritium").Finalize();
@@ -627,6 +630,91 @@ TEST_F(FlexibleFusionPlantTest, ComputeStartupAnalyticSteadyState) {
 
   // Use EXPECT_NEAR for minor floating point matrix solver variations
   EXPECT_NEAR(expected_startup, initial_buy, 1e-5);
+}
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+TEST_F(FlexibleFusionPlantTest, OutgoingTritiumHasCurrentDecayTime) {
+  std::string config = common_config +
+                       " <TBR>1.9</TBR>"
+                       " <startup_inventory>6.0</startup_inventory>"
+                       " <reserve_inventory>1.0</reserve_inventory>"
+                       " <transfer_to><val>storage</val></transfer_to>"
+                       " <transfer_from><val>breeder</val></transfer_from>"
+                       " <transfer_rate><val>10.0</val></transfer_rate>"
+                       " <fuel_incommod>Tritium</fuel_incommod>";
+
+  cyclus::MockSim sim(
+      cyclus::AgentSpec(":tricycle:FlexibleFusionPlant"), config, 10);
+  sim.AddRecipe("tritium", tritium());
+  sim.AddSource("Tritium")
+      .recipe("tritium")
+      .capacity(6.0)
+      .Finalize();
+  sim.AddSink("Tritium").Finalize();
+
+  int facility_id = sim.Run();
+
+  std::vector<Cond> conds;
+  conds.push_back(Cond("SenderId", "==", facility_id));
+  conds.push_back(Cond("Commodity", "==", std::string("Tritium")));
+  conds.push_back(Cond("Time", ">", 1)); // give the faciltiy time to start up
+  QueryResult transactions = sim.db().Query("Transactions", &conds);
+
+  ASSERT_GT(transactions.rows.size(), 0);
+  int transaction_time = transactions.GetVal<int>("Time");
+  int resource_id = transactions.GetVal<int>("ResourceId");
+
+  std::vector<Cond> material_conds;
+  material_conds.push_back(Cond("ResourceId", "==", resource_id));
+  QueryResult material_info = sim.db().Query("MaterialInfo", &material_conds);
+
+  ASSERT_GT(material_info.rows.size(), 0);
+  EXPECT_GT(transaction_time, 1);
+  EXPECT_EQ(transaction_time,
+            material_info.GetVal<int>("PrevDecayTime"));
+}
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+TEST_F(FlexibleFusionPlantTest, AccumulatedExcessHasCurrentDecayTimeWhenSold) {
+  std::string config = common_config +
+                       " <TBR>1.9</TBR>"
+                       " <startup_inventory>6.0</startup_inventory>"
+                       " <reserve_inventory>1.0</reserve_inventory>"
+                       " <transfer_to><val>storage</val></transfer_to>"
+                       " <transfer_from><val>breeder</val></transfer_from>"
+                       " <transfer_rate><val>10.0</val></transfer_rate>"
+                       " <fuel_incommod>Tritium</fuel_incommod>";
+
+  cyclus::MockSim sim(
+      cyclus::AgentSpec(":tricycle:FlexibleFusionPlant"), config, 10);
+  sim.AddRecipe("tritium", tritium());
+  sim.AddSource("Tritium")
+      .recipe("tritium")
+      .capacity(6.0)
+      .Finalize();
+  sim.AddSink("Tritium").recipe("tritium").start(5).Finalize();
+
+  int facility_id = sim.Run();
+
+  QueryResult waiting_inventory = TimeInventoryQuery(sim, "4");
+  ASSERT_GT(waiting_inventory.rows.size(), 0);
+  EXPECT_GT(waiting_inventory.GetVal<double>("TritiumExcess"), 0.0);
+
+  std::vector<Cond> conds;
+  conds.push_back(Cond("SenderId", "==", facility_id));
+  conds.push_back(Cond("Commodity", "==", std::string("Tritium")));
+  QueryResult transactions = sim.db().Query("Transactions", &conds);
+
+  ASSERT_GT(transactions.rows.size(), 0);
+  int transaction_time = transactions.GetVal<int>("Time");
+  int resource_id = transactions.GetVal<int>("ResourceId");
+
+  std::vector<Cond> material_conds;
+  material_conds.push_back(Cond("ResourceId", "==", resource_id));
+  QueryResult material_info = sim.db().Query("MaterialInfo", &material_conds);
+
+  ASSERT_GT(material_info.rows.size(), 0);
+  EXPECT_EQ(5, transaction_time);
+  EXPECT_EQ(transaction_time,
+            material_info.GetVal<int>("PrevDecayTime"));
 }
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 // Do Not Touch! Below section required for connection with Cyclus
