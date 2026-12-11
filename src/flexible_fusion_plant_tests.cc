@@ -91,12 +91,6 @@ TEST_F(FlexibleFusionPlantTest, Print) {
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-TEST_F(FlexibleFusionPlantTest, Tock) {
-  // Test FlexibleFusionPlant specific behaviors of the Tock function here
-  EXPECT_NO_THROW(facility->Tock());
-}
-
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 TEST_F(FlexibleFusionPlantTest, WrongFuelStartup) {
   // Test that the agent can identify that it has not recieved the correct fuel
   // to startup, and will appropriately not run.

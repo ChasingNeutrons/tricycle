@@ -32,20 +32,6 @@ FlexibleFusionPlant::FlexibleFusionPlant(cyclus::Context* ctx)
 
   tritium_excess = ResBuf<Material>(true);
 
-  // Set up minimal default components so tritium_storage and matrices are valid
-  // even when Tick()/Tock() are called without EnterNotify() (e.g., FacilityTests).
-  components = {"storage", "breeder"};
-  int N = components.size();
-  tritium_buffers = std::vector<ResBuf<Material>>(N, ResBuf<Material>(true));
-  for (int i = 0; i < N; ++i) {
-    comp_index[components[i]] = i;
-  }
-  tritium_storage = &tritium_buffers[comp_index["storage"]];
-
-  A_burn = Eigen::MatrixXd::Zero(N + 1, N + 1);
-  A_off = Eigen::MatrixXd::Zero(N + 1, N + 1);
-  EXPA_burn = Eigen::MatrixXd::Identity(N + 1, N + 1);
-  EXPA_off = Eigen::MatrixXd::Identity(N + 1, N + 1);
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -364,7 +350,7 @@ void FlexibleFusionPlant::EstimateStartup() {
   
   // Catch the case where nothing is moving
   if (N_red == 0) {
-    startup_inventory = 0.0;
+    startup_inventory = reserve_inventory;
     return;
   }
 
