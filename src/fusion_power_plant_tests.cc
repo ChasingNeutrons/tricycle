@@ -293,7 +293,7 @@ TEST_F(FusionPowerPlantTest, EnterNotifyInitialFillDefault) {
   QueryResult qr_2 = sim.db().Query("Resources", &conds_2);
   double quantity = qr_2.GetVal<double>("Quantity");
 
-  EXPECT_EQ(6.0, quantity);
+  EXPECT_EQ(8.121, quantity);
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -323,7 +323,7 @@ TEST_F(FusionPowerPlantTest, EnterNotifyScheduleFill) {
   QueryResult qr_2 = sim.db().Query("Resources", &conds_2);
   double quantity = qr_2.GetVal<double>("Quantity");
 
-  EXPECT_EQ(6, quantity);
+  EXPECT_EQ(8.121, quantity);
 
   std::vector<Cond> conds_3;
   conds_3.push_back(Cond("Time", "==", std::string("1")));

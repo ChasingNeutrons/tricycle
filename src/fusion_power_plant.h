@@ -76,11 +76,10 @@ class FusionPowerPlant : public cyclus::Facility  {
     "units": "MW", \
     "uitype": "range", \
     "range": [0, 1e299], \
-    "default": 300, \
     "uilabel": "Fusion Power" \
   }
   double fusion_power;
-  
+
   #pragma cyclus var { \
     "doc": "Achievable system tritium breeding ratio before decay", \
     "tooltip": "Achievable system tritium breeding ratio before decay", \
@@ -90,7 +89,7 @@ class FusionPowerPlant : public cyclus::Facility  {
     "uilabel": "Tritium Breeding Ratio" \
   }
   double TBR;
-  
+
   #pragma cyclus var { \
     "doc": "Minimum tritium inventory to hold in reserve in case of tritium recovery system failure", \
     "tooltip": "Minimum tritium inventory to hold in reserve", \
@@ -276,8 +275,6 @@ class FusionPowerPlant : public cyclus::Facility  {
   Material::Ptr blanket;
   double blanket_turnover;
   double fuel_usage_mass;
-  double burn_rate;
-
 
   //NucIDs for Pyne
   const int tritium_id = 10030000;

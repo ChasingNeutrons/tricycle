@@ -265,17 +265,14 @@ TEST_F(FlexibleFusionPlantTest, EnterNotifySellPolicy) {
   // Configure a breeding plant that produces excess tritium and sells it on a
   // dedicated output commodity.
   std::string config = common_config +
-                       " <TBR>1.30</TBR> "
-                       " <fuel_incommod>Tritium</fuel_incommod>";
-
-  int simdur = 10;
-  cyclus::MockSim sim(cyclus::AgentSpec(":tricycle:FlexibleFusionPlant"), config,
-                      simdur);
-
-  sim.AddRecipe("tritium", tritium());
-
-  sim.AddSource("Tritium").capacity(100).recipe("tritium").Finalize();
-  sim.AddSink("Tritium").recipe("tritium").Finalize();
+                       " <TBR>1.9</TBR>"
+                       " <startup_inventory>200.0</startup_inventory>"
+                       " <reserve_inventory>100.0</reserve_inventory>"
+                       " <transfer_from><val>breeder</val></transfer_from>"
+                       " <transfer_to><val>storage</val></transfer_to>"
+                       " <transfer_rate><val>10.0</val></transfer_rate>"
+                       " <fuel_incommod>Tritium</fuel_incommod>"
+                       " <fuel_outcommod>ExcessTritium</fuel_outcommod>";
 
   cyclus::MockSim sim = InitializeSim(config, 10);
   sim.AddSink("ExcessTritium").Finalize();

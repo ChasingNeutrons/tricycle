@@ -431,8 +431,8 @@ void FlexibleFusionPlant::Tick() {
   if (time_to_sell && tritium_storage->quantity() > reserve_inventory) {
 
     // Move tritium in excess of reserve_inventory to the excess
-    double transfer_mass = std::max(tritium_storage.quantity() - reserve_inventory, 0.0);
-    cyclus::Material::Ptr mat = tritium_storage.Pop(transfer_mass);
+    double transfer_mass = std::max(tritium_storage->quantity() - reserve_inventory, 0.0);
+    cyclus::Material::Ptr mat = tritium_storage->Pop(transfer_mass);
 
     // Update the prev_decay_time_ of mat while guaranteeing that it has
     // the correct composition, which it should already.
