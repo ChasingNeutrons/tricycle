@@ -19,10 +19,11 @@ namespace tricycle {
 ///
 /// @section intro Introduction
 /// This agent is designed to function as a basic representation of a fusion
-/// power plant with respect to tritium flows. This is currently the alpha
-/// version of the agent, and as such some simplifying assumptions were made.
-/// This version only tracks tritium; not lithium or He. Allows an arbitrary
-/// number of components where tritium may reside and migrate to and from.
+/// power plant with respect to tritium flows. This version only tracks 
+/// tritium; not lithium or He. Allows an arbitrary number of components
+/// where tritium may reside and migrate to and from - hence 'flexible'.
+/// Also allows specifying a plant failure frequency, causing the plant
+/// to randomly fail to operate, e.g., due to a plasma disruption.
 ///
 /// @section agentparams Agent Parameters
 /// fusion_power: the electrical power in MW produced by the plant.
@@ -91,8 +92,6 @@ namespace tricycle {
 /// blanket into storage.
 ///
 /// Following operation, tritium in excess of the reserve is offered to be sold.
-///
-/// This section needs to be filled out once there is some behavior to describe.
 ///
 class FlexibleFusionPlant : public cyclus::Facility  {
  public:
@@ -183,14 +182,12 @@ class FlexibleFusionPlant : public cyclus::Facility  {
     "units": "MW", \
     "uitype": "range", \
     "range": [0, 1e299], \
-    "default": 300, \
     "uilabel": "Fusion Power" \
   }
   double fusion_power;
   
   #pragma cyclus var { \
     "doc": "Achievable system tritium breeding ratio before decay", \
-    "default": 1.2, \
     "tooltip": "Achievable system tritium breeding ratio before decay", \
     "units": "non-dimensional", \
     "uitype": "range", \

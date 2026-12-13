@@ -21,13 +21,6 @@ static Composition::Ptr tritium() {
   return Composition::CreateFromAtom(m);
 };
 
-static Composition::Ptr decayed_tritium() {
-  cyclus::CompMap m;
-  m[10030000] = 0.9;
-  m[20030000] = 0.1;
-  return Composition::CreateFromAtom(m);
-};
-
 static Composition::Ptr lithium() {
   cyclus::CompMap m;
   m[30060000] = 1.0;

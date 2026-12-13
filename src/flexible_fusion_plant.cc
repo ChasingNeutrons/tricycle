@@ -335,9 +335,9 @@ void FlexibleFusionPlant::EstimateStartup() {
   std::vector<bool> excluded(components.size(), false);
   excluded[storage] = true;
   int n_sinks = 0;
-  for (int i = 0; i < components.size(); i++) {
-    if (i != storage && outflow_rate[i] < rate_eps) {
-      excluded[i] = true;
+  for (int comp = 0; comp < components.size(); comp++) {
+    if (comp == storage || outflow_rate[comp] < rate_eps) {
+      excluded[comp] = true;
       n_sinks++;
     }
   }
@@ -359,17 +359,17 @@ void FlexibleFusionPlant::EstimateStartup() {
 
   // Populate the matrix, neglecting the unnecessary equations
   int row_idx = 0;
-  for (int i = 0; i < N; ++i) {
-    if (excluded[i]) continue;
+  for (int comp_enter = 0; comp_enter < N; ++comp_enter) {
+    if (excluded[comp_enter]) continue;
 
-    Q_red(row_idx) = Q(i) + A(i, storage) * reserve_inventory;
+    Q_red(row_idx) = Q(comp_enter) + A(comp_enter, storage) * reserve_inventory;
 
     int col_idx = 0;
-    for (int j = 0; j < N; ++j) {
+    for (int comp_exit = 0; comp_exit < N; ++comp_exit) {
       
-      if (excluded[j]) continue;
+      if (excluded[comp_exit]) continue;
 
-      A_red(row_idx, col_idx) = A(i, j);
+      A_red(row_idx, col_idx) = A(comp_enter, comp_exit);
 
       col_idx++;
     }
@@ -414,8 +414,6 @@ void FlexibleFusionPlant::Tick() {
     // Tritium in the system leaks and decays, but no burning plasma
     OperateReactor(false);
 
-    // Some way of leaving a record of what is going wrong is helpful info I
-    // think Use the cyclus logger
   }
 
   // Check whether the plant hit or surpassed the reserve inventory
